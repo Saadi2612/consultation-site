@@ -1,8 +1,8 @@
 ---
 /* The home page: hero, client logos, services, portfolio carousel, the five
-   step process, client reviews (shown once real ones are added), fixed price
-   packages, team and the closing call to action. The previous home page is
-   kept at /v5. */
+   step process, fixed price packages, team and the closing call to action.
+   Client reviews (components/v7/ReviewsV7.astro, lib/reviews.ts) are left
+   off the page for now. The previous home page is kept at /v5. */
 import BaseV7 from "../layouts/BaseV7.astro";
 import HeaderV7 from "../components/v7/HeaderV7.astro";
 import HeroV7 from "../components/v7/HeroV7.astro";
@@ -10,7 +10,6 @@ import ClientsV7 from "../components/v7/ClientsV7.astro";
 import ServicesV7 from "../components/v7/ServicesV7.astro";
 import WorkV7 from "../components/v7/WorkV7.astro";
 import ProcessV7 from "../components/v7/ProcessV7.astro";
-import ReviewsV7 from "../components/v7/ReviewsV7.astro";
 import PackagesV7 from "../components/v7/PackagesV7.astro";
 import TeamV7 from "../components/v7/TeamV7.astro";
 import CtaV7 from "../components/v7/CtaV7.astro";
@@ -28,7 +27,6 @@ const description =
     <ServicesV7 />
     <WorkV7 />
     <ProcessV7 />
-    <ReviewsV7 />
     <PackagesV7 />
     <TeamV7 />
     <CtaV7 />

@@ -12,6 +12,7 @@ import seed from "../assets/portfolio/seed.jpg";
 import banking from "../assets/portfolio/banking-page.jpg";
 import speaker from "../assets/portfolio/keynote-speaker-page.jpg";
 import xtraordinari from "../assets/portfolio/xtraordinari-life-page.webp";
+import lahoreFutureCity from "../assets/portfolio/lahore-future-city.jpg";
 
 export type Category = "Websites" | "Web apps and dashboards";
 
@@ -37,6 +38,14 @@ export const work: {
     category: "Websites",
     image: compassion,
     alt: "Compassion Recovery website for mental health and addiction treatment",
+    tall: true,
+  },
+  {
+    name: "Lahore Future City",
+    kind: "Real estate housing project website",
+    category: "Websites",
+    image: lahoreFutureCity,
+    alt: "Lahore Future City website with the development, plot sizes and amenities",
     tall: true,
   },
   {
