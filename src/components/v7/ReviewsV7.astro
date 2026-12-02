@@ -1,0 +1,29 @@
+---
+/* Client reviews, as a sliding row. Renders nothing until lib/reviews.ts
+   holds real reviews, so the page never shows an empty or invented section. */
+import { reviews } from "../../lib/reviews";
+---
+
+{
+  reviews.length > 0 && (
+    <section class="v7-reviews" aria-labelledby="v7-reviews-title">
+      <div class="v7-wrap">
+        <p class="v7-eyebrow" data-v7-reveal>Clients</p>
+        <h2 class="v7-h2" id="v7-reviews-title" data-v7-reveal>Words from clients.</h2>
+      </div>
+      <ul class="v7-quotes" tabindex="0" aria-label="Client reviews">
+        {reviews.map((r) => (
+          <li class="v7-quote">
+            <blockquote>
+              <p>{r.quote}</p>
+            </blockquote>
+            <p class="v7-quote__who">
+              <strong>{r.name}</strong>
+              <span>{r.role}, {r.company}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,53 +1,75 @@
 ---
-/* Four services, one line each, with the starting price beside it. Prices
-   are the ones on the current site. */
-const services = [
+/* Things we ship. Product hardening, MVPs and clean code are the core and
+   get the big tiles, hardening first and largest. System design sits with
+   them; the supporting services follow as a compact row. */
+const core = [
   {
     title: "Product hardening",
-    body: "Your product is live and keeps breaking. We fix it, test every key flow and make deploys safe.",
+    tag: "Our speciality",
+    body: "Your product is live and keeps breaking. We fix the bugs, test every key flow, tighten security and make deploys safe, so it stays up.",
+    points: ["Bug fixing and code audit", "Automated tests", "Performance and security", "CI/CD and monitoring"],
     price: "From $1,999",
-    note: "Four weeks",
+    featured: true,
   },
   {
     title: "MVP development",
-    body: "From a written scope to a web or mobile app real users sign into, in six to eight weeks.",
+    tag: "Core",
+    body: "From a written scope to a web or mobile product real users sign into, in six to eight weeks.",
+    points: ["Scoped to one workflow", "Accounts and payments", "Built to grow, not rewrite"],
     price: "From $3,499",
-    note: "Six to eight weeks",
   },
   {
-    title: "Websites, web apps and AI",
-    body: "Fast websites, dashboards and SaaS products, with AI built in where it makes the product better.",
-    price: "Quoted per project",
-    note: "After a scoping call",
+    title: "Clean code and full stack",
+    tag: "Core",
+    body: "Readable, tested code across front end, back end and infrastructure. Yours at every milestone.",
+    points: ["Next.js and React", "Node.js and Django", "PostgreSQL and AWS"],
   },
   {
-    title: "Consultation",
-    body: "Two weeks of questions turned into a written scope and a price, yours whether or not we build it.",
-    price: "$35 an hour",
-    note: "Usually 20 to 30 hours",
+    title: "System design",
+    tag: "Core",
+    body: "Architecture that holds up as users arrive: data models, APIs, queues, caching and cloud, planned before the first line of code.",
+    points: ["Architecture reviews", "Scaling plans", "AI and data pipelines"],
   },
+];
+
+const more = [
+  "Website audits",
+  "SEO and strong backlinks",
+  "Branding",
+  "UI and UX design",
+  "Websites and landing pages",
+  "iOS and Android apps",
+  "AI integration",
+  "Dashboards and admin panels",
 ];
 ---
 
 <section class="v7-services" id="services" aria-labelledby="v7-services-title">
   <div class="v7-wrap">
     <p class="v7-eyebrow" data-v7-reveal>Services</p>
-    <h2 class="v7-h2" id="v7-services-title" data-v7-reveal>What we do, and what it costs.</h2>
+    <h2 class="v7-h2" id="v7-services-title" data-v7-reveal>Things we ship, well.</h2>
 
-    <ul class="v7-services__list">
+    <div class="v7-bento">
       {
-        services.map((s) => (
-          <li class="v7-service" data-v7-reveal>
-            <h3 class="v7-service__title">{s.title}</h3>
-            <p class="v7-service__body">{s.body}</p>
-            <p class="v7-service__price">
-              {s.price}
-              <small>{s.note}</small>
-            </p>
-            <span class="v7-service__rule" aria-hidden="true" data-v7-rule />
-          </li>
+        core.map((s) => (
+          <article class:list={["v7-tile", s.featured && "v7-tile--featured"]} data-v7-reveal>
+            <p class="v7-tile__tag">{s.tag}</p>
+            <h3 class="v7-tile__title">{s.title}</h3>
+            <p class="v7-tile__body">{s.body}</p>
+            <ul class="v7-tile__points">
+              {s.points.map((p) => <li>{p}</li>)}
+            </ul>
+            {s.price && <p class="v7-tile__price">{s.price}</p>}
+          </article>
         ))
       }
-    </ul>
+    </div>
+
+    <div class="v7-more" data-v7-reveal>
+      <p class="v7-more__label">We also do</p>
+      <ul class="v7-more__list">
+        {more.map((m) => <li>{m}</li>)}
+      </ul>
+    </div>
   </div>
 </section>

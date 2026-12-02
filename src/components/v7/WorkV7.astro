@@ -1,50 +1,110 @@
 ---
-/* Selected work. On wide screens the section pins and the projects slide
-   sideways with the scroll (set up in BaseV7); on phones it is a list. Each
-   case shows the screen, the name, the kind of product and its tags only. */
+/* Portfolio carousel. Category tabs filter it; it advances on its own every
+   few seconds, pauses under the pointer or keyboard focus, and has previous
+   and next buttons. Hovering a full page screenshot scrolls through the page.
+   Without scripting it is a plain horizontal scroller with every project. */
 import { Picture } from "astro:assets";
-import { portfolio } from "../../lib/portfolio";
+import { work } from "../../lib/work";
+
+const tabs = ["All work", ...new Set(work.map((w) => w.category))];
 ---
 
-<section class="v7-work" id="work" aria-labelledby="v7-work-title" data-v7-work>
-  <div class="v7-work__pin">
-    <div class="v7-wrap v7-work__head">
-      <div>
-        <p class="v7-eyebrow">Selected work</p>
-        <h2 class="v7-h2" id="v7-work-title">Products we have shipped.</h2>
-      </div>
-      <p class="v7-work__count">{portfolio.length} recent projects</p>
+<section class="v7-work" id="work" aria-labelledby="v7-work-title" data-v7-carousel>
+  <div class="v7-wrap v7-work__head">
+    <div>
+      <p class="v7-eyebrow">Portfolio</p>
+      <h2 class="v7-h2" id="v7-work-title">Products we have designed and built.</h2>
     </div>
-
-    <ul class="v7-track" data-v7-track>
-      {
-        portfolio.map((p) => (
-          <li class="v7-case">
-            <div class="v7-case__frame">
-              <Picture
-                src={p.image}
-                formats={["avif", "webp"]}
-                widths={[480, 900, p.image.width].filter((w, n, a) => w <= p.image.width && a.indexOf(w) === n)}
-                sizes="(min-width: 900px) 42vw, 100vw"
-                quality={90}
-                alt={p.alt}
-                loading="lazy"
-                decoding="async"
-                data-v7-work-img
-              />
-            </div>
-            <div class="v7-case__meta">
-              <div>
-                <h3 class="v7-case__name">{p.name}</h3>
-                <p class="v7-case__kind">{p.kind}</p>
-              </div>
-              <ul class="v7-case__tags">
-                {p.tags.map((t) => <li>{t}</li>)}
-              </ul>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="v7-work__controls">
+      <div class="v7-tabs" role="group" aria-label="Filter projects">
+        {
+          tabs.map((t, i) => (
+            <button class="v7-tab" type="button" aria-pressed={i === 0 ? "true" : "false"} data-v7-filter={i === 0 ? "all" : t}>
+              {t}
+            </button>
+          ))
+        }
+      </div>
+      <div class="v7-arrows">
+        <button class="v7-arrow" type="button" aria-label="Previous project" data-v7-prev>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button class="v7-arrow" type="button" aria-label="Next project" data-v7-next>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </div>
   </div>
+
+  <ul class="v7-slides" data-v7-slides tabindex="0" aria-label="Projects">
+    {
+      work.map((w) => (
+        <li class="v7-slide" data-v7-category={w.category}>
+          <div class:list={["v7-shot", w.tall && "v7-shot--tall"]}>
+            <Picture
+              src={w.image}
+              formats={["avif", "webp"]}
+              widths={[420, 720, w.image.width].filter((n, i, a) => n <= w.image.width && a.indexOf(n) === i)}
+              sizes="(min-width: 900px) 30vw, 80vw"
+              quality={88}
+              alt={w.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="v7-slide__meta">
+            <h3 class="v7-slide__name">{w.name}</h3>
+            <p class="v7-slide__kind">{w.kind}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-v7-carousel]");
+  const track = root?.querySelector<HTMLElement>("[data-v7-slides]");
+  if (root && track) {
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".v7-slide"));
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-v7-filter]"));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const visible = () => slides.filter((s) => !s.hidden);
+    const step = () => {
+      const first = visible()[0];
+      if (!first) return 0;
+      return first.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || "0");
+    };
+    const go = (dir: 1 | -1) => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (dir === 1 && atEnd) track.scrollTo({ left: 0, behavior: reduce.matches ? "auto" : "smooth" });
+      else track.scrollBy({ left: dir * step(), behavior: reduce.matches ? "auto" : "smooth" });
+    };
+
+    root.querySelector("[data-v7-prev]")?.addEventListener("click", () => go(-1));
+    root.querySelector("[data-v7-next]")?.addEventListener("click", () => go(1));
+
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        const kind = tab.dataset.v7Filter!;
+        tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+        slides.forEach((s) => (s.hidden = kind !== "all" && s.dataset.v7Category !== kind));
+        track.scrollTo({ left: 0 });
+      })
+    );
+
+    /* Advance every 3.5s while the carousel is on screen, the pointer and
+       focus are elsewhere, and motion is welcome. */
+    let paused = false;
+    let onScreen = false;
+    track.addEventListener("pointerenter", () => (paused = true));
+    track.addEventListener("pointerleave", () => (paused = false));
+    root.addEventListener("focusin", () => (paused = true));
+    root.addEventListener("focusout", () => (paused = false));
+    new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting), { threshold: 0.4 }).observe(track);
+    window.setInterval(() => {
+      if (!paused && onScreen && !reduce.matches && !document.hidden) go(1);
+    }, 3500);
+  }
+</script>

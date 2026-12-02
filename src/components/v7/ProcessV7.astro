@@ -1,33 +1,108 @@
 ---
-/* Four steps of a build, in order. The amber line above them fills as the
-   section scrolls past (set up in BaseV7). */
+/* How we work, step by step. On wide screens the picture column sticks and
+   changes to the step being read; on phones each step shows its own picture.
+   Steps 1 and 2 are our own client calls, with every client blurred out and
+   name labels hidden; the rest show work we designed and launched. `position`
+   aims the crop at the part of the picture that matters. */
+import { Picture } from "astro:assets";
+import scopingCall from "../../assets/process/meeting-scoping.jpg";
+import discoveryCall from "../../assets/process/meeting-discovery.jpg";
+import paya from "../../assets/portfolio/paya-page.jpg";
+import gleam from "../../assets/portfolio/gleam-dental.jpg";
+import newlista from "../../assets/portfolio/newlista-page.webp";
+
 const steps = [
-  { when: "Two weeks", title: "Scope", body: "Your idea becomes a written scope, a timeline and a fixed price." },
-  { when: "Weeks 1 to 5", title: "Build", body: "Features land on staging, with a demo and a written note every Friday." },
-  { when: "Week 6", title: "Harden", body: "Tests on every key flow, load checks, backups and a clean handover." },
-  { when: "Launch", title: "Ship and support", body: "We launch it, watch it, and fix what comes up for the first 30 days." },
+  {
+    title: "Scoping",
+    when: "A call, then a written scope",
+    body: "We start with a 30 minute call about your product, your users and your deadline. You get a written scope with the features, what is left out and why, the timeline and a price.",
+    image: scopingCall,
+    alt: "Saad and Mohib on a scoping call with a client, the client blurred for privacy",
+    position: "90% 50%",
+  },
+  {
+    title: "Discovery and strategy",
+    when: "Week 1",
+    body: "Both of us are in the kickoff. We audit what exists, map the product flow, agree how success is measured and set up the repository, staging and error reporting.",
+    image: discoveryCall,
+    alt: "Mohib on a discovery call with a client, the client blurred for privacy",
+    position: "100% 100%",
+  },
+  {
+    title: "Design and build",
+    when: "Weeks 2 to 6",
+    body: "Design and engineering run side by side. Features land on staging as they are built, with a demo and a written note every Friday.",
+    image: paya,
+    alt: "A website we designed and built",
+  },
+  {
+    title: "QA, launch and hand off",
+    when: "Launch, plus 30 days",
+    body: "Tests on every key flow, load checks, backups and a runbook. We launch, watch it, fix what comes up for 30 days, and hand over everything you own.",
+    image: gleam,
+    alt: "A healthcare booking website we launched",
+  },
+  {
+    title: "Optional retainer",
+    when: "Monthly, ongoing",
+    body: "Many products need a steady partner after launch: new features, improvements and keeping it fast and secure. We stay on as your team, month to month.",
+    image: newlista,
+    alt: "A website we continue to support",
+  },
 ];
 ---
 
-<section class="v7-process" id="process" aria-labelledby="v7-process-title" data-v7-process>
+<section class="v7-process" id="process" aria-labelledby="v7-process-title" data-v7-steps>
   <div class="v7-wrap">
     <p class="v7-eyebrow" data-v7-reveal>Process</p>
-    <h2 class="v7-h2" id="v7-process-title" data-v7-reveal>From idea to live, in four steps.</h2>
+    <h2 class="v7-h2" id="v7-process-title" data-v7-reveal>How we work, step by step.</h2>
 
-    <div class="v7-steps">
-      <span class="v7-steps__track" aria-hidden="true"></span>
-      <span class="v7-steps__fill" aria-hidden="true" data-v7-progress></span>
-      <ol class="v7-steps__list">
+    <div class="v7-flow">
+      <ol class="v7-flow__list">
         {
-          steps.map((s) => (
-            <li class="v7-step" data-v7-reveal>
-              <p class="v7-step__when">{s.when}</p>
-              <h3 class="v7-step__title">{s.title}</h3>
-              <p class="v7-step__body">{s.body}</p>
+          steps.map((s, i) => (
+            <li class="v7-flow__step" data-v7-step={i} aria-current={i === 0 ? "step" : undefined}>
+              <p class="v7-flow__n">Step {i + 1}</p>
+              <h3 class="v7-flow__title">{s.title}</h3>
+              <p class="v7-flow__when">{s.when}</p>
+              <p class="v7-flow__body">{s.body}</p>
+              <div class="v7-flow__inline">
+                <Picture src={s.image} formats={["avif", "webp"]} widths={[480, 800]} sizes="90vw" alt={s.alt} loading="lazy" decoding="async" style={s.position && `object-position:${s.position}`} />
+              </div>
             </li>
           ))
         }
       </ol>
+
+      <div class="v7-flow__stage" aria-hidden="true">
+        {
+          steps.map((s, i) => (
+            <div class:list={["v7-flow__frame", i === 0 && "is-active"]} data-v7-frame={i}>
+              <Picture src={s.image} formats={["avif", "webp"]} widths={[600, 1000]} sizes="40vw" alt="" loading="lazy" decoding="async" style={s.position && `object-position:${s.position}`} />
+            </div>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-v7-steps]");
+  if (root) {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>("[data-v7-step]"));
+    const frames = Array.from(root.querySelectorAll<HTMLElement>("[data-v7-frame]"));
+    const show = (i: number) => {
+      steps.forEach((s, n) => (n === i ? s.setAttribute("aria-current", "step") : s.removeAttribute("aria-current")));
+      frames.forEach((f, n) => f.classList.toggle("is-active", n === i));
+    };
+    /* The step crossing the middle of the viewport is the active one. */
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.v7Step));
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+    steps.forEach((s) => io.observe(s));
+  }
+</script>

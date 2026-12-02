@@ -83,18 +83,6 @@ const canonical = site.url ? new URL(Astro.url.pathname, site.url).href : undefi
         gsap.from(els, { y: 40, opacity: 0, duration: 1, ease, stagger: 0.1, clearProps: "transform,opacity" }),
     });
 
-    /* Service rows: the rule under each row draws across as it enters. */
-    gsap.utils.toArray<HTMLElement>("[data-v7-rule]").forEach((rule) => {
-      gsap.from(rule, { scaleX: 0, duration: 1.2, ease, scrollTrigger: { trigger: rule, start: "top 92%", once: true } });
-    });
-
-    /* Process: the progress line fills with the scroll through the section. */
-    gsap.from("[data-v7-progress]", {
-      scaleX: 0,
-      ease: "none",
-      scrollTrigger: { trigger: "[data-v7-process]", start: "top 70%", end: "bottom 60%", scrub: true },
-    });
-
     /* Team portraits open from the bottom edge. */
     gsap.utils.toArray<HTMLElement>("[data-v7-portrait]").forEach((el, i) => {
       gsap.from(el, {
@@ -104,42 +92,6 @@ const canonical = site.url ? new URL(Astro.url.pathname, site.url).href : undefi
         ease: "power4.out",
         scrollTrigger: { trigger: el, start: "top 85%", once: true },
       });
-    });
-  });
-
-  /* Work: on wide screens the section pins and the cards slide sideways with
-     the scroll; each image drifts inside its frame. Narrow screens get a
-     plain vertical list. */
-  mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-    const section = document.querySelector<HTMLElement>("[data-v7-work]");
-    const track = section?.querySelector<HTMLElement>("[data-v7-track]");
-    if (!section || !track) return;
-    const distance = () => track.scrollWidth - window.innerWidth;
-
-    const slide = gsap.to(track, {
-      x: () => -distance(),
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: () => `+=${distance()}`,
-        pin: true,
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    gsap.utils.toArray<HTMLElement>("[data-v7-work-img]").forEach((img) => {
-      gsap.fromTo(
-        img,
-        { xPercent: -6, scale: 1.12 },
-        {
-          xPercent: 6,
-          scale: 1.12,
-          ease: "none",
-          scrollTrigger: { trigger: img, containerAnimation: slide, start: "left right", end: "right left", scrub: true },
-        }
-      );
     });
   });
 

@@ -1,0 +1,46 @@
+---
+/* Two fixed price ways to start, booked straight from the page. */
+import { site } from "../../lib/site";
+
+const packages = [
+  {
+    name: "Website audit",
+    price: "$299",
+    body: "A full check of your live website, with a written report and a fix list ranked by impact.",
+    includes: ["Speed and Core Web Vitals", "SEO and indexing", "Accessibility", "Security and broken links", "A prioritised fix list"],
+    cta: "Book an audit",
+  },
+  {
+    name: "Consult",
+    price: "$199",
+    body: "A focused session on your product, plan or codebase, followed by a written summary of what to do next.",
+    includes: ["Architecture and stack advice", "Scope and rough cost for your idea", "A second opinion on your code", "A written summary after the call"],
+    cta: "Book a consult",
+  },
+];
+---
+
+<section class="v7-packages" id="pricing" aria-labelledby="v7-packages-title">
+  <div class="v7-wrap">
+    <p class="v7-eyebrow" data-v7-reveal>Quick start</p>
+    <h2 class="v7-h2" id="v7-packages-title" data-v7-reveal>Start small, at a fixed price.</h2>
+
+    <div class="v7-packs">
+      {
+        packages.map((p) => (
+          <article class="v7-pack" data-v7-reveal>
+            <div class="v7-pack__top">
+              <h3 class="v7-pack__name">{p.name}</h3>
+              <p class="v7-pack__price">{p.price}</p>
+            </div>
+            <p class="v7-pack__body">{p.body}</p>
+            <ul class="v7-pack__list">
+              {p.includes.map((i) => <li>{i}</li>)}
+            </ul>
+            <a class="v7-btn" href={site.booking} data-v7-magnet>{p.cta}</a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

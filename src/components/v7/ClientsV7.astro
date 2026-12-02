@@ -1,0 +1,49 @@
+---
+/* Client logos, sliding past in one row. Each logo sits on a tile in its
+   own background colour so the screenshots read as clean marks. The second
+   copy of the row only closes the loop and is hidden from assistive tech.
+   With reduced motion the row stops and wraps. */
+import { Image } from "astro:assets";
+import newlista from "../../assets/clients/newlista.png";
+import gleam from "../../assets/clients/gleam.png";
+import forge from "../../assets/clients/forge-estimates.png";
+import compassion from "../../assets/clients/compassion-for-teens.png";
+import feelings from "../../assets/clients/feelings.png";
+import huzaifa from "../../assets/clients/huzaifa-rent-a-car.png";
+import xtraordinari from "../../assets/clients/xtraordinari-life.png";
+import lahore from "../../assets/clients/lahore-future-city.png";
+
+const logos = [
+  { name: "Newlista", image: newlista, bg: "#071c39" },
+  { name: "Gleam Dental Clinic", image: gleam, bg: "#2d514d" },
+  { name: "Compassion for Teens", image: compassion, bg: "#ffffff" },
+  { name: "Lahore Future City", image: lahore, bg: "#01132f" },
+  { name: "Feelings, elite men's collection", image: feelings, bg: "#f4f0e7" },
+  { name: "Forge Estimates", image: forge, bg: "#0d1623" },
+  { name: "Huzaifa Rent a Car", image: huzaifa, bg: "#f9faff" },
+  { name: "Xtraordinari Life", image: xtraordinari, bg: "#3d4343" },
+];
+---
+
+<section class="v7-clients" aria-labelledby="v7-clients-title">
+  <div class="v7-wrap v7-clients__head">
+    <p class="v7-eyebrow" data-v7-reveal>Clients</p>
+    <h2 class="v7-h2 v7-h2--sm" id="v7-clients-title" data-v7-reveal>Trusted by businesses you'll recognise.</h2>
+  </div>
+
+  <div class="v7-logos" data-v7-reveal>
+    <div class="v7-logos__track">
+      {
+        [0, 1].map((copy) => (
+          <ul class="v7-logos__row" aria-hidden={copy === 1 ? "true" : undefined}>
+            {logos.map((l) => (
+              <li class="v7-logo-tile" style={`background:${l.bg}`}>
+                <Image src={l.image} alt={copy === 0 ? l.name : ""} height={56} densities={[1, 2]} loading="lazy" decoding="async" />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
