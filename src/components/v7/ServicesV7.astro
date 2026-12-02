@@ -1,0 +1,53 @@
+---
+/* Four services, one line each, with the starting price beside it. Prices
+   are the ones on the current site. */
+const services = [
+  {
+    title: "Product hardening",
+    body: "Your product is live and keeps breaking. We fix it, test every key flow and make deploys safe.",
+    price: "From $1,999",
+    note: "Four weeks",
+  },
+  {
+    title: "MVP development",
+    body: "From a written scope to a web or mobile app real users sign into, in six to eight weeks.",
+    price: "From $3,499",
+    note: "Six to eight weeks",
+  },
+  {
+    title: "Websites, web apps and AI",
+    body: "Fast websites, dashboards and SaaS products, with AI built in where it makes the product better.",
+    price: "Quoted per project",
+    note: "After a scoping call",
+  },
+  {
+    title: "Consultation",
+    body: "Two weeks of questions turned into a written scope and a price, yours whether or not we build it.",
+    price: "$35 an hour",
+    note: "Usually 20 to 30 hours",
+  },
+];
+---
+
+<section class="v7-services" id="services" aria-labelledby="v7-services-title">
+  <div class="v7-wrap">
+    <p class="v7-eyebrow" data-v7-reveal>Services</p>
+    <h2 class="v7-h2" id="v7-services-title" data-v7-reveal>What we do, and what it costs.</h2>
+
+    <ul class="v7-services__list">
+      {
+        services.map((s) => (
+          <li class="v7-service" data-v7-reveal>
+            <h3 class="v7-service__title">{s.title}</h3>
+            <p class="v7-service__body">{s.body}</p>
+            <p class="v7-service__price">
+              {s.price}
+              <small>{s.note}</small>
+            </p>
+            <span class="v7-service__rule" aria-hidden="true" data-v7-rule />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

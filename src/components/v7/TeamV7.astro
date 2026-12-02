@@ -1,0 +1,52 @@
+---
+/* The two people you work with, a photo and one line each. */
+import { Picture } from "astro:assets";
+import { site } from "../../lib/site";
+import mohibPhoto from "../../assets/founders/mohib-amber.jpg";
+import saadPhoto from "../../assets/founders/saad-amber.jpg";
+
+const people = [
+  {
+    ...site.emails[0],
+    photo: mohibPhoto,
+    line: "Designs and builds the websites, web apps and front ends your users see.",
+  },
+  {
+    ...site.emails[1],
+    photo: saadPhoto,
+    line: "Builds the AI features and the backend and infrastructure they run on.",
+  },
+];
+---
+
+<section class="v7-team" id="team" aria-labelledby="v7-team-title">
+  <div class="v7-wrap">
+    <p class="v7-eyebrow" data-v7-reveal>Team</p>
+    <h2 class="v7-h2" id="v7-team-title" data-v7-reveal>Two engineers. No hand offs.</h2>
+
+    <div class="v7-team__grid">
+      {
+        people.map((p) => (
+          <article class="v7-person">
+            <div class="v7-person__photo" data-v7-portrait>
+              <Picture
+                src={p.photo}
+                formats={["avif", "webp"]}
+                widths={[480, 800, 1110]}
+                sizes="(min-width: 900px) 50vw, 100vw"
+                alt={`${p.name}, ${p.role[0].toLowerCase() + p.role.slice(1)} at Proofload`}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="v7-person__meta" data-v7-reveal>
+              <h3 class="v7-person__name">{p.name}</h3>
+              <p class="v7-person__role">{p.role}</p>
+            </div>
+            <p class="v7-person__line" data-v7-reveal>{p.line}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

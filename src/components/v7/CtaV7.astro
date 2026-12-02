@@ -1,0 +1,30 @@
+---
+/* The close: one question, one button, both addresses, and the footer. */
+import { site } from "../../lib/site";
+---
+
+<section class="v7-cta" id="contact" aria-labelledby="v7-cta-title">
+  <div class="v7-wrap">
+    <p class="v7-eyebrow" data-v7-reveal>Start a project</p>
+    <h2 class="v7-cta__title" id="v7-cta-title" data-v7-reveal>
+      Have a product to build, or one that <em>keeps breaking?</em>
+    </h2>
+
+    <div class="v7-cta__row" data-v7-reveal>
+      <a class="v7-btn" href={site.booking} data-v7-magnet>Book a 30 minute call</a>
+      <p class="v7-cta__mail">
+        {site.emails.map((e) => <a href={`mailto:${e.address}`}>{e.address}</a>)}
+      </p>
+    </div>
+
+    <footer class="v7-footer">
+      <p>{site.name}, a software studio. A written reply within one working day.</p>
+      <nav aria-label="Footer">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#team">Team</a>
+      </nav>
+    </footer>
+  </div>
+</section>

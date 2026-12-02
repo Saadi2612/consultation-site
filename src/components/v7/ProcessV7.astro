@@ -1,0 +1,33 @@
+---
+/* Four steps of a build, in order. The amber line above them fills as the
+   section scrolls past (set up in BaseV7). */
+const steps = [
+  { when: "Two weeks", title: "Scope", body: "Your idea becomes a written scope, a timeline and a fixed price." },
+  { when: "Weeks 1 to 5", title: "Build", body: "Features land on staging, with a demo and a written note every Friday." },
+  { when: "Week 6", title: "Harden", body: "Tests on every key flow, load checks, backups and a clean handover." },
+  { when: "Launch", title: "Ship and support", body: "We launch it, watch it, and fix what comes up for the first 30 days." },
+];
+---
+
+<section class="v7-process" id="process" aria-labelledby="v7-process-title" data-v7-process>
+  <div class="v7-wrap">
+    <p class="v7-eyebrow" data-v7-reveal>Process</p>
+    <h2 class="v7-h2" id="v7-process-title" data-v7-reveal>From idea to live, in four steps.</h2>
+
+    <div class="v7-steps">
+      <span class="v7-steps__track" aria-hidden="true"></span>
+      <span class="v7-steps__fill" aria-hidden="true" data-v7-progress></span>
+      <ol class="v7-steps__list">
+        {
+          steps.map((s) => (
+            <li class="v7-step" data-v7-reveal>
+              <p class="v7-step__when">{s.when}</p>
+              <h3 class="v7-step__title">{s.title}</h3>
+              <p class="v7-step__body">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>

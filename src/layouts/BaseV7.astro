@@ -1,0 +1,167 @@
+---
+/* v7 page shell: fonts, meta, and the one motion module for the whole page.
+   Every animation is set up through gsap.matchMedia, so with reduced motion
+   nothing moves and the page renders in its finished state. */
+import "../styles/v7.css";
+import { site } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  index?: boolean;
+}
+
+const { title, description, index = false } = Astro.props;
+const canonical = site.url ? new URL(Astro.url.pathname, site.url).href : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={index ? "index, follow" : "noindex"} />
+    <meta name="theme-color" content="#1e1d19" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/rubik-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      /* Pre-animation states only apply once scripting is known to run. */
+      document.documentElement.classList.add("v7-js");
+    </script>
+  </head>
+  <body class="v7">
+    <slot />
+  </body>
+</html>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+  const ease = "power3.out";
+  const mm = gsap.matchMedia();
+
+  /* Header: a solid bar and a rule once the hero has scrolled away. */
+  const header = document.querySelector<HTMLElement>("[data-v7-header]");
+  if (header) {
+    ScrollTrigger.create({
+      start: 40,
+      end: "max",
+      onToggle: (self) => header.classList.toggle("is-solid", self.isActive),
+    });
+  }
+
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    /* Hero: each headline line rises out of its mask, then the rest
+       follows; the amber underline draws last. */
+    const hero = gsap.timeline({ defaults: { ease, duration: 1.1 } });
+    hero
+      .from("[data-v7-line] > span", { yPercent: 110, stagger: 0.12 })
+      .from("[data-v7-hero-fade]", { y: 24, opacity: 0, stagger: 0.08, duration: 0.9 }, "-=0.6")
+      .from("[data-v7-underline]", { scaleX: 0, duration: 0.9 }, "-=0.7");
+
+    /* Hero showcase drifts up slower than the page as it leaves. */
+    gsap.to("[data-v7-hero-media]", {
+      yPercent: -12,
+      ease: "none",
+      scrollTrigger: { trigger: "[data-v7-hero]", start: "top top", end: "bottom top", scrub: true },
+    });
+
+    /* Section headings and blocks rise in once, as they arrive. */
+    ScrollTrigger.batch("[data-v7-reveal]", {
+      start: "top 88%",
+      once: true,
+      onEnter: (els) =>
+        gsap.from(els, { y: 40, opacity: 0, duration: 1, ease, stagger: 0.1, clearProps: "transform,opacity" }),
+    });
+
+    /* Service rows: the rule under each row draws across as it enters. */
+    gsap.utils.toArray<HTMLElement>("[data-v7-rule]").forEach((rule) => {
+      gsap.from(rule, { scaleX: 0, duration: 1.2, ease, scrollTrigger: { trigger: rule, start: "top 92%", once: true } });
+    });
+
+    /* Process: the progress line fills with the scroll through the section. */
+    gsap.from("[data-v7-progress]", {
+      scaleX: 0,
+      ease: "none",
+      scrollTrigger: { trigger: "[data-v7-process]", start: "top 70%", end: "bottom 60%", scrub: true },
+    });
+
+    /* Team portraits open from the bottom edge. */
+    gsap.utils.toArray<HTMLElement>("[data-v7-portrait]").forEach((el, i) => {
+      gsap.from(el, {
+        clipPath: "inset(100% 0 0 0)",
+        duration: 1.3,
+        delay: i * 0.12,
+        ease: "power4.out",
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      });
+    });
+  });
+
+  /* Work: on wide screens the section pins and the cards slide sideways with
+     the scroll; each image drifts inside its frame. Narrow screens get a
+     plain vertical list. */
+  mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
+    const section = document.querySelector<HTMLElement>("[data-v7-work]");
+    const track = section?.querySelector<HTMLElement>("[data-v7-track]");
+    if (!section || !track) return;
+    const distance = () => track.scrollWidth - window.innerWidth;
+
+    const slide = gsap.to(track, {
+      x: () => -distance(),
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    gsap.utils.toArray<HTMLElement>("[data-v7-work-img]").forEach((img) => {
+      gsap.fromTo(
+        img,
+        { xPercent: -6, scale: 1.12 },
+        {
+          xPercent: 6,
+          scale: 1.12,
+          ease: "none",
+          scrollTrigger: { trigger: img, containerAnimation: slide, start: "left right", end: "right left", scrub: true },
+        }
+      );
+    });
+  });
+
+  /* Buttons lean slightly toward the pointer. Fine pointers only. */
+  mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+    const buttons = gsap.utils.toArray<HTMLElement>("[data-v7-magnet]");
+    const handlers = buttons.map((btn) => {
+      const move = (e: PointerEvent) => {
+        const r = btn.getBoundingClientRect();
+        gsap.to(btn, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: 0.4, ease });
+      };
+      const leave = () => gsap.to(btn, { x: 0, y: 0, duration: 0.6, ease });
+      btn.addEventListener("pointermove", move);
+      btn.addEventListener("pointerleave", leave);
+      return () => {
+        btn.removeEventListener("pointermove", move);
+        btn.removeEventListener("pointerleave", leave);
+      };
+    });
+    return () => handlers.forEach((off) => off());
+  });
+
+  /* Fonts change line widths, so measure the pin distances after they load. */
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+</script>

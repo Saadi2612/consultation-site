@@ -41,6 +41,9 @@
   --v5-line: rgba(31, 29, 26, 0.12);
   --v5-accent: #f6b73c;
   --v5-accent-press: #eaa824;
+  /* charcoal of the selected work cards, shared with the client strip */
+  --v5-card-dark: #1e1d19;
+  --v5-card-dark-text: #f4f2ee;
 
   /* hero art fields */
   --v5-art-base: #1b2130;
@@ -1668,12 +1671,12 @@ body.v5 {
   margin-bottom: 16px;
 }
 
-/* The strip is a band in the theme's two colours: the navy of the hero art
-   behind, the amber accent on each mark. */
+/* The strip sits on the same charcoal as the selected work cards, with the
+   amber accent on each mark. */
 .v5-marquee__viewport {
   overflow: hidden;
-  background: var(--v5-art-base);
-  color: var(--v5-bg);
+  background: var(--v5-card-dark);
+  color: var(--v5-card-dark-text);
   border-block: 3px solid var(--v5-accent);
 }
 
@@ -2879,13 +2882,13 @@ body.v5 {
    from the cream page. */
 
 .v5-project {
-  background: #1e1d19;
-  color: #f4f2ee;
+  background: var(--v5-card-dark);
+  color: var(--v5-card-dark-text);
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
 }
 
 .v5-project__media {
-  background: #1e1d19;
+  background: var(--v5-card-dark);
   padding: 22px 22px 6px;
 }
 

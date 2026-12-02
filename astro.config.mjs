@@ -4,10 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // v5 is served at the root now; keep old /v5 links working.
-  redirects: {
-    '/v5': '/',
-  },
+  // v7 is served at the root; the previous home page lives at /v5 again.
   vite: {
     plugins: [tailwindcss()],
   },

@@ -1,0 +1,50 @@
+---
+/* Selected work. On wide screens the section pins and the projects slide
+   sideways with the scroll (set up in BaseV7); on phones it is a list. Each
+   case shows the screen, the name, the kind of product and its tags only. */
+import { Picture } from "astro:assets";
+import { portfolio } from "../../lib/portfolio";
+---
+
+<section class="v7-work" id="work" aria-labelledby="v7-work-title" data-v7-work>
+  <div class="v7-work__pin">
+    <div class="v7-wrap v7-work__head">
+      <div>
+        <p class="v7-eyebrow">Selected work</p>
+        <h2 class="v7-h2" id="v7-work-title">Products we have shipped.</h2>
+      </div>
+      <p class="v7-work__count">{portfolio.length} recent projects</p>
+    </div>
+
+    <ul class="v7-track" data-v7-track>
+      {
+        portfolio.map((p) => (
+          <li class="v7-case">
+            <div class="v7-case__frame">
+              <Picture
+                src={p.image}
+                formats={["avif", "webp"]}
+                widths={[480, 900, p.image.width].filter((w, n, a) => w <= p.image.width && a.indexOf(w) === n)}
+                sizes="(min-width: 900px) 42vw, 100vw"
+                quality={90}
+                alt={p.alt}
+                loading="lazy"
+                decoding="async"
+                data-v7-work-img
+              />
+            </div>
+            <div class="v7-case__meta">
+              <div>
+                <h3 class="v7-case__name">{p.name}</h3>
+                <p class="v7-case__kind">{p.kind}</p>
+              </div>
+              <ul class="v7-case__tags">
+                {p.tags.map((t) => <li>{t}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
